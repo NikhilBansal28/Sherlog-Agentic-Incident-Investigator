@@ -1,0 +1,54 @@
+[project]
+name = "sherlog"
+version = "0.1.0"
+description = "Incident investigation agent: finds the root cause of production alerts using MCP tools, with evals and guardrails"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [
+    { name = "Nikhil Bansal", email = "ch.nikhilbansal21@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.165.0",
+    "httpx>=0.28.1",
+    "langchain-core>=1.8.4",
+    "langchain-google-genai>=4.5.2",
+    "langchain-groq>=1.2.1",
+    "langchain-mcp-adapters>=0.3.2",
+    "langchain-ollama>=1.2.0",
+    "langfuse>=5.2.0",
+    "langgraph>=1.2.24",
+    "langgraph-checkpoint-sqlite>=3.1.3",
+    "mcp>=1.30.0",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.3",
+    "rich>=15.0.0",
+    "typer>=0.29.2",
+    "uvicorn[standard]>=0.54.0",
+]
+
+[project.scripts]
+sherlog = "sherlog.cli:app"
+
+[build-system]
+requires = ["uv_build>=0.12.2,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "ruff>=0.17.6",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
+
+[tool.ruff.lint]
+ignore = ["B008", "BLE001", "E731"]

@@ -1,0 +1,51 @@
+# A small real shop to point Sherlog at. Break it with: uv run sherlog demo <fault>
+name: sherlog-demo
+
+x-app: &app
+  build: ./app
+  restart: unless-stopped
+
+services:
+  gateway:
+    <<: *app
+    environment: {ROLE: gateway, ORDERS_URL: "http://orders:8000"}
+    ports: ["8080:8000"]
+    depends_on: [orders]
+  orders:
+    <<: *app
+    environment:
+      ROLE: orders
+      REDIS_URL: "redis://redis:6379"
+      PAYMENTS_URL: "http://payments:8000"
+      LEAK: "${ORDERS_LEAK:-0}"
+      LEAK_KB: "${ORDERS_LEAK_KB:-4000}"
+    mem_limit: 160m
+    depends_on: [redis, payments]
+  payments:
+    <<: *app
+    environment:
+      ROLE: payments
+      APP_VERSION: "${PAYMENTS_VERSION:-1.4.0}"
+      DATABASE_URL: "postgresql://shop:${PAYMENTS_DB_PASSWORD:-shop}@postgres:5432/shop"
+      PAYMENTS_BUG: "${PAYMENTS_BUG:-}"
+      SLOW_MS: "${PAYMENTS_SLOW_MS:-0}"
+    depends_on:
+      postgres: {condition: service_healthy}
+  postgres:
+    image: postgres:16-alpine
+    environment: {POSTGRES_USER: shop, POSTGRES_PASSWORD: shop, POSTGRES_DB: shop}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shop"]
+      interval: 2s
+      retries: 15
+  redis:
+    image: redis:7-alpine
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    volumes: ["./prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.retention.time=6h"]
+    ports: ["9090:9090"]
+  loadgen:
+    <<: *app
+    environment: {ROLE: loadgen, TARGET: "http://gateway:8000/checkout"}
+    depends_on: [gateway]
