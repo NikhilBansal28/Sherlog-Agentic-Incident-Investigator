@@ -419,8 +419,9 @@ and answers its health check.
   and the fix agent are covered by tests and were each checked end to end on the demo shop,
   but their accuracy is not measured.
 - **Fix agent:** succeeded on one real bug. Its only automatic check on a change is that
-  Python files still parse, so every diff needs a real review. Delivery to GitHub is tested
-  with a faked `gh` and has not been run against a real repository.
+  Python files still parse, so every diff needs a real review. Delivery to GitHub was
+  checked once against a real private repository, with a hand-written fix: the branch was
+  pushed and a draft pull request opened. The automated tests use a faked `gh`.
 - **Early warning:** memory only. It forecasts when a container reaches its memory limit; a
   container allowed to swap is killed later than that. Checked on one real slow leak
   (warning 74 seconds after it began, at 54% of the limit). False-warning rate is not measured.
