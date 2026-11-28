@@ -14,3 +14,6 @@ evals/results/*.tmp
 .pytest_cache/
 .ruff_cache/
 data/
+
+# Private project notes, kept on this machine only
+PRD/
